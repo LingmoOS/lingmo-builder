@@ -94,6 +94,30 @@ jobs:
         working-directory: scripts/immutable
         run: sudo ./build.sh --variant everything
 
+      # lb build 的输出全部写入 build.log，失败时必须显式打印，
+      # 否则控制台只剩 build.sh 的一行 "ISO build failed"。
+      - name: Show immutable build log on failure
+        if: failure()
+        working-directory: scripts/immutable
+        run: |
+          if [ -f build.log ]; then
+            echo "===== first error context ====="
+            grep -n -B5 -A20 -E '^(E:|ERROR)' build.log | tail -n 120 || true
+            echo "===== build.log tail ====="
+            tail -n 200 build.log
+          else
+            echo "build.log not found"
+          fi
+
+      - name: Upload immutable build log
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: immutable-build-log
+          path: scripts/immutable/build.log
+          if-no-files-found: warn
+          retention-days: 14
+
       - name: Verify install payload
         working-directory: scripts/immutable
         run: |
