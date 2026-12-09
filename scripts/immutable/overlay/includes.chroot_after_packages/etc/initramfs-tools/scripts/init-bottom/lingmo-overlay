@@ -1,0 +1,100 @@
+#!/bin/sh
+#
+# 在 switch_root 之前把只读 squashfs 根替换为 overlay：
+#   lower = 当前已挂载的只读系统槽
+#   upper/work = 数据分区上的 /overlay
+#
+# 只在已安装系统的槽启动时生效；Live 环境（boot=live）直接退出。
+# 内核命令行约定：
+#   root=PARTUUID=<slot> rootfstype=squashfs ro
+#   lingmo.slot=a|b
+#   lingmo.data=PARTUUID=<data>
+#   lingmo.overlay=0  (可选，禁用 overlay，用于救援)
+
+PREREQ=""
+prereqs() { echo "$PREREQ"; }
+case "$1" in
+prereqs)
+    prereqs
+    exit 0
+    ;;
+esac
+
+. /scripts/functions 2>/dev/null || true
+
+case " $(cat /proc/cmdline) " in
+*" boot=live "*)
+    exit 0
+    ;;
+esac
+
+lingmo_slot=""
+lingmo_data_uuid=""
+lingmo_overlay_disabled=""
+
+for arg in $(cat /proc/cmdline); do
+    case "$arg" in
+    lingmo.slot=*)
+        lingmo_slot="${arg#lingmo.slot=}"
+        ;;
+    lingmo.data=PARTUUID=*)
+        lingmo_data_uuid="${arg#lingmo.data=PARTUUID=}"
+        ;;
+    lingmo.overlay=0)
+        lingmo_overlay_disabled="1"
+        ;;
+    esac
+done
+
+if [ -z "$lingmo_data_uuid" ]; then
+    echo "lingmo-overlay: no lingmo.data=PARTUUID=<uuid>; keeping read-only root" >&2
+    exit 0
+fi
+
+if [ -n "$lingmo_overlay_disabled" ]; then
+    echo "lingmo-overlay: overlay disabled by kernel command line" >&2
+    exit 0
+fi
+
+lingmo_data_dev="/dev/disk/by-partuuid/$lingmo_data_uuid"
+if [ ! -e "$lingmo_data_dev" ]; then
+    echo "lingmo-overlay: data partition $lingmo_data_dev not found" >&2
+    panic "lingmo-overlay: data partition not found"
+fi
+
+mkdir -p /run/lingmo/data /run/lingmo/lower /run/lingmo/overlay
+
+if ! mount -o rw "$lingmo_data_dev" /run/lingmo/data; then
+    panic "lingmo-overlay: cannot mount data partition"
+fi
+
+mkdir -p /run/lingmo/data/overlay/upper /run/lingmo/data/overlay/work
+
+# 为 lower 建立一个独立挂载点，避免 overlay 直接以自身挂载点作为 lower。
+if ! mount --bind "$rootmnt" /run/lingmo/lower; then
+    panic "lingmo-overlay: cannot bind read-only root"
+fi
+mount -o remount,bind,ro /run/lingmo/lower 2>/dev/null || true
+
+if ! mount -t overlay overlay \
+    -o "lowerdir=/run/lingmo/lower,upperdir=/run/lingmo/data/overlay/upper,workdir=/run/lingmo/data/overlay/work" \
+    /run/lingmo/overlay; then
+    panic "lingmo-overlay: cannot mount overlay root"
+fi
+
+if ! mount --move /run/lingmo/overlay "$rootmnt"; then
+    panic "lingmo-overlay: cannot move overlay root"
+fi
+
+# 让新根下的工具仍能读取 lower 与数据分区（overlay 同步服务需要 lower 的 dpkg 数据库）。
+mkdir -p "$rootmnt/run/lingmo/lower" "$rootmnt/run/lingmo/data" "$rootmnt/data"
+mount --bind /run/lingmo/lower "$rootmnt/run/lingmo/lower" 2>/dev/null || true
+mount --bind /run/lingmo/data "$rootmnt/run/lingmo/data" 2>/dev/null || true
+mount --bind /run/lingmo/data "$rootmnt/data" 2>/dev/null || true
+
+if [ -n "$lingmo_slot" ]; then
+    printf '%s\n' "$lingmo_slot" >"$rootmnt/run/lingmo/slot"
+fi
+
+echo "lingmo-overlay: mounted read-only slot '${lingmo_slot:-unknown}' with writable overlay" >&2
+exit 0

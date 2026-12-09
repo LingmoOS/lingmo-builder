@@ -1,0 +1,114 @@
+#!/bin/bash
+#
+# 生成不可变安装载荷：binary/install/
+#   rootfs.squashfs  完整只读系统镜像
+#   vmlinuz          与镜像匹配的内核
+#   initrd.img       与镜像匹配的 initramfs
+#   manifest.json    版本、大小与校验值
+#   SHA256SUMS
+#
+# 该钩子只存在于 scripts/immutable/overlay/，不参与默认 Live 流水线。
+
+set -e
+set -o pipefail
+
+BINDIR="$(pwd)"
+CHROOT="${LINGMO_CHROOT:-$(cd ../chroot && pwd)}"
+OUT="$BINDIR/install"
+MAX_IMAGE_BYTES=$((12 * 1024 * 1024 * 1024))
+
+[ -d "$CHROOT/usr" ] || { echo "E: missing chroot at $CHROOT" >&2; exit 1; }
+[ -f "$CHROOT/etc/os-version" ] || echo "W: $CHROOT/etc/os-version not found; manifest fields may be empty" >&2
+
+mkdir -p "$OUT"
+
+for tool in mksquashfs sha256sum stat find sort; do
+    command -v "$tool" >/dev/null 2>&1 || { echo "E: missing command $tool" >&2; exit 1; }
+done
+
+# squashfs-tools 在 Debian 13 支持 zstd；不支持时明确失败，避免悄悄换成未验证的压缩。
+# 不用 `mksquashfs -help | grep -q`：pipefail + grep 提前退出会让 mksquashfs
+# 收到 SIGPIPE，导致误判为不支持。
+comp="zstd"
+mksquashfs_help="$(mksquashfs -help 2>&1 || true)"
+case "$mksquashfs_help" in
+*zstd*) ;;
+*)
+    echo "E: mksquashfs does not support zstd; refusing to build an unverified image" >&2
+    exit 1
+    ;;
+esac
+
+echo "I: building install/rootfs.squashfs from $CHROOT (comp=$comp)"
+# 确保 FHS 骨架目录存在：initramfs 需要把 /dev、/proc、/sys 等移动进新根。
+for d in dev proc sys run mnt media tmp root home srv opt etc var usr boot; do
+    mkdir -p "$CHROOT/$d"
+done
+
+# 只排除缓存/日志；伪文件系统目录必须保留为空目录。
+rm -f "$OUT/rootfs.squashfs"
+mksquashfs "$CHROOT" "$OUT/rootfs.squashfs" \
+    -comp "$comp" \
+    -no-progress \
+    -noappend \
+    -e var/cache/apt/archives var/lib/apt/lists \
+       var/log var/tmp \
+    >/dev/null
+
+kernel="$(find "$CHROOT/boot" -maxdepth 1 -type f -name 'vmlinuz-*' -printf '%p\n' | sort -V | tail -n1)"
+initrd="$(find "$CHROOT/boot" -maxdepth 1 -type f -name 'initrd.img-*' -printf '%p\n' | sort -V | tail -n1)"
+
+[ -n "$kernel" ] || { echo "E: no vmlinuz-* in $CHROOT/boot" >&2; exit 1; }
+[ -n "$initrd" ] || { echo "E: no initrd.img-* in $CHROOT/boot" >&2; exit 1; }
+
+cp -f "$kernel" "$OUT/vmlinuz"
+cp -f "$initrd" "$OUT/initrd.img"
+
+image_size="$(stat -c%s "$OUT/rootfs.squashfs")"
+if [ "$image_size" -gt "$MAX_IMAGE_BYTES" ]; then
+    echo "E: rootfs.squashfs is ${image_size} bytes, above the 12 GiB guard" >&2
+    exit 1
+fi
+
+version="$(awk -F= '/^MajorVersion=/{print $2; exit}' "$CHROOT/etc/os-version" 2>/dev/null || true)"
+version="${version:-unknown}"
+build="$(awk -F= '/^OsBuild=/{print $2; exit}' "$CHROOT/etc/os-version" 2>/dev/null || true)"
+build="${build:-unknown}"
+arch="$(dpkg-query --admindir="$CHROOT/var/lib/dpkg" -W -f='${Architecture}' base-files 2>/dev/null || dpkg --print-architecture)"
+arch="${arch:-unknown}"
+
+image_sha="$(sha256sum "$OUT/rootfs.squashfs" | awk '{print $1}')"
+kernel_sha="$(sha256sum "$OUT/vmlinuz" | awk '{print $1}')"
+initrd_sha="$(sha256sum "$OUT/initrd.img" | awk '{print $1}')"
+created="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+
+cat >"$OUT/manifest.json" <<EOF
+{
+  "format": 2,
+  "version": "${version}",
+  "build": "${build}",
+  "arch": "${arch}",
+  "created": "${created}",
+  "image": {
+    "file": "rootfs.squashfs",
+    "size": ${image_size},
+    "sha256": "${image_sha}"
+  },
+  "kernel": {
+    "file": "vmlinuz",
+    "sha256": "${kernel_sha}"
+  },
+  "initrd": {
+    "file": "initrd.img",
+    "sha256": "${initrd_sha}"
+  }
+}
+EOF
+
+(
+    cd "$OUT"
+    sha256sum rootfs.squashfs vmlinuz initrd.img >SHA256SUMS
+)
+
+echo "I: install payload ready:"
+ls -lh "$OUT" | sed 's/^/   /'

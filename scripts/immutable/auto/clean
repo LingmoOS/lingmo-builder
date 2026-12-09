@@ -1,0 +1,10 @@
+#!/bin/sh
+#
+# 只清理 scripts/immutable/ 下的构建树。auto/config 每次都会从
+# ../lingmo-config 重新生成 config/，因此可以直接删除。
+
+set -e
+
+lb clean noauto "$@" || true
+
+rm -rf config binary chroot cache .build

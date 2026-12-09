@@ -1,0 +1,87 @@
+#!/bin/sh
+#
+# 从 /boot/lingmo/slots.env 生成 A/B 槽与恢复菜单项。
+#
+# slots.env 由安装器或 lingmo-sysupdate 从 slots.json 派生；GRUB 不解析 JSON。
+# slots.env 缺失时不输出任何条目，系统仍可使用其它 GRUB 条目启动。
+
+set -e
+
+SLOT_ENV="/boot/lingmo/slots.env"
+[ -r "$SLOT_ENV" ] || exit 0
+
+# shellcheck disable=SC1090
+. "$SLOT_ENV"
+
+if [ -z "$LINGMO_DATA_PARTUUID" ]; then
+    exit 0
+fi
+
+emit_entry() {
+    _id="$1"
+    _slot="$2"
+    _version="$3"
+    _kernel="$4"
+    _initrd="$5"
+    _partuuid="$6"
+    _label="$(printf '%s' "$_slot" | tr '[:lower:]' '[:upper:]')"
+
+    printf 'menuentry "Lingmo OS (%s) %s" --id %s {\n' \
+        "$_label" "${_version:-$_slot}" "$_id"
+    printf '  linux /%s root=PARTUUID=%s rootfstype=squashfs ro lingmo.slot=%s lingmo.data=PARTUUID=%s quiet splash\n' \
+        "$_kernel" "$_partuuid" "$_slot" "$LINGMO_DATA_PARTUUID"
+    if [ -n "$_initrd" ]; then
+        printf '  initrd /%s\n' "$_initrd"
+    fi
+    printf '}\n'
+}
+
+cat <<'GRUB'
+insmod loadenv
+if [ -f "${prefix}/grubenv" ]; then
+  load_env
+fi
+if [ -z "${lingmo_active}" ]; then
+  set lingmo_active=a
+fi
+set lingmo_default=lingmo-${lingmo_active}
+if [ -n "${lingmo_next}" ]; then
+  if [ "${lingmo_next}" != "${lingmo_active}" ]; then
+    if [ -n "${lingmo_tries_left}" ]; then
+      if [ "${lingmo_tries_left}" = "2" ]; then
+        set lingmo_tries_left=1
+        save_env lingmo_tries_left
+        set lingmo_default=lingmo-${lingmo_next}
+      else
+        if [ "${lingmo_tries_left}" = "1" ]; then
+          set lingmo_tries_left=0
+          save_env lingmo_tries_left
+          set lingmo_default=lingmo-${lingmo_next}
+        fi
+      fi
+    fi
+  fi
+fi
+set default=${lingmo_default}
+GRUB
+
+if [ -n "$LINGMO_A_KERNEL" ] && [ -n "$LINGMO_A_PARTUUID" ]; then
+    emit_entry "lingmo-a" "a" "$LINGMO_A_VERSION" \
+        "$LINGMO_A_KERNEL" "$LINGMO_A_INITRD" "$LINGMO_A_PARTUUID"
+fi
+
+if [ -n "$LINGMO_B_KERNEL" ] && [ -n "$LINGMO_B_PARTUUID" ]; then
+    emit_entry "lingmo-b" "b" "$LINGMO_B_VERSION" \
+        "$LINGMO_B_KERNEL" "$LINGMO_B_INITRD" "$LINGMO_B_PARTUUID"
+fi
+
+# 救援入口：只读 lower，不挂 overlay。
+if [ -n "$LINGMO_A_KERNEL" ] && [ -n "$LINGMO_A_PARTUUID" ]; then
+    printf 'menuentry "Lingmo OS 恢复模式" --id lingmo-recovery {\n'
+    printf '  linux /%s root=PARTUUID=%s rootfstype=squashfs ro lingmo.slot=a lingmo.data=PARTUUID=%s lingmo.overlay=0 single\n' \
+        "$LINGMO_A_KERNEL" "$LINGMO_A_PARTUUID" "$LINGMO_DATA_PARTUUID"
+    if [ -n "$LINGMO_A_INITRD" ]; then
+        printf '  initrd /%s\n' "$LINGMO_A_INITRD"
+    fi
+    printf '}\n'
+fi

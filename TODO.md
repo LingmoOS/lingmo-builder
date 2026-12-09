@@ -125,6 +125,25 @@
 - 影响：命令内部插入注释行或遗漏续行符时，后续参数被 shell 解析为新命令
 - 处理：修改该调用时保持单命令结构
 
+## 不可变镜像流水线（Phase 1）
+
+- `scripts/immutable/` 是独立流水线，不修改默认 Live 流水线；两者共享的
+  `lb config` 基础参数由 `scripts/immutable/tests/check-parity.sh` 校验。
+- 安装载荷 `rootfs.squashfs` 受 12 GiB 上限保护；超过时 `30-make-slot-image.binary`
+  直接失败，需要先评估槽大小与 `requiredStorage`。
+- Phase 1 只到构建载荷与 VM PoC；安装器（`lingmoslot`、`lingmotargetmount`）、
+  更新事务与 overlay 再同步分别在后续阶段实现。
+- `slots.json` 是槽状态权威数据；GRUB 读取由它派生的 `slots.env`，不解析 JSON。
+- Phase 1 VM PoC 已验证：slot A overlay 启动、`/etc` 与 `/home` 重启持久化、
+  slot B 启动、B 损坏后 GRUB 两次尝试回退到 A，A 正常进入 systemd 与
+  `lingmo-dm.service`。
+- GRUB 脚本限制：不支持 `$((...))` 算术，尝试次数用固定状态分支递减；
+  `load_env` 前需 `insmod loadenv`，路径使用 `${prefix}/grubenv`，
+  不是 `/boot/grub/grubenv`。
+- 载荷 squashfs 必须保留 FHS 骨架目录（`dev`、`proc`、`sys`、`run` 等），
+  否则 initramfs 无法把虚拟文件系统移入新根，systemd 会以
+  “Attempted to kill init” 退出。
+
 ## 待办
 
 - 恢复 `make-sums` 调用（`build.sh` 末尾已注释），为产物生成校验和文件

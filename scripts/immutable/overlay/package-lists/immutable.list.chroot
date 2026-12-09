@@ -1,0 +1,6 @@
+# 不可变流水线专属的附加包。
+#
+# 基础包清单继续来自 scripts/lingmo-config/common，本文件只声明额外需要
+# 的运行时组件，避免修改默认流水线。
+initramfs-tools
+grub-common

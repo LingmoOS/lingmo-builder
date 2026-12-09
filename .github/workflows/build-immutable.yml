@@ -1,0 +1,120 @@
+name: Build immutable ISO of Lingmo OS
+
+# 独立 workflow：只构建并校验不可变镜像，不发布。
+# 默认 Live 流水线仍由 build.yml 负责，两者互不影响。
+
+on:
+  push:
+    branches: ["main", "immutable-ci"]
+    paths:
+      - "scripts/immutable/**"
+      - ".github/workflows/build-immutable.yml"
+  pull_request:
+    branches: ["main"]
+    paths:
+      - "scripts/immutable/**"
+      - ".github/workflows/build-immutable.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  DEBIAN_FRONTEND: noninteractive
+
+jobs:
+  build-immutable:
+    name: Build immutable ISO
+    runs-on: ubuntu-latest
+    container:
+      image: debian:testing
+      options: --privileged
+    steps:
+      - name: Install basic dependencies
+        run: |
+          apt-get update
+          apt-get install -y git ca-certificates
+
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Install build dependencies
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            apt-utils ca-certificates curl \
+            live-build debootstrap \
+            xorriso squashfs-tools \
+            mtools dosfstools \
+            gpg cpio zstd \
+            gettext \
+            sudo git jq python3-yaml
+
+      - name: Use Lingmo live-build
+        run: |
+          set -e
+          echo "deb https://download.opensuse.org/repositories/home:/LingmoOS/Debian_13/ /" \
+            > /etc/apt/sources.list.d/lingmo-obs.list
+          curl -fsSL https://download.opensuse.org/repositories/home:/LingmoOS/Debian_13/Release.key \
+            | gpg --dearmor -o /etc/apt/trusted.gpg.d/lingmo-obs.gpg
+          cat > /etc/apt/preferences.d/lingmo-live-build <<'EOF'
+          Package: live-build
+          Pin: origin download.opensuse.org
+          Pin-Priority: 1001
+          EOF
+          apt-get update
+          apt-get install -y --allow-downgrades live-build
+          dpkg-query -W -f='${Package} ${Version}\n' live-build
+          dpkg-query -W -f='${Version}' live-build | grep -q '+lingmo' \
+            || { echo "ERROR: live-build is not the Lingmo branch" >&2; exit 1; }
+
+      - name: Free up disk space
+        run: |
+          df -h
+          apt-get clean
+          rm -rf /var/cache/apt/archives/*.deb /tmp/* 2>/dev/null || true
+          df -h
+
+      - name: Create debian-cd symlink
+        run: ln -sf sid /usr/share/live/build/data/debian-cd/trixie 2>/dev/null || true
+
+      - name: Prepare immutable build
+        working-directory: scripts/immutable
+        run: |
+          chmod +x build.sh auto/config auto/clean tests/check-parity.sh
+          chmod +x overlay/hooks/live/30-make-slot-image.binary
+          chmod +x overlay/includes.chroot_after_packages/etc/grub.d/10_lingmo_slots
+          chmod +x overlay/includes.chroot_after_packages/etc/initramfs-tools/scripts/init-bottom/lingmo-overlay
+          chmod +x overlay/includes.chroot_after_packages/etc/initramfs-tools/hooks/lingmo-overlay
+          chmod +x vm-poc/make-poc-disk.sh
+          ./tests/check-parity.sh
+
+      - name: Build immutable ISO
+        working-directory: scripts/immutable
+        run: sudo ./build.sh --variant everything
+
+      - name: Verify install payload
+        working-directory: scripts/immutable
+        run: |
+          set -e
+          iso="$(ls -1 images/*.iso | head -n1)"
+          [ -n "$iso" ] || { echo "ERROR: no ISO produced" >&2; exit 1; }
+          mkdir -p payload
+          xorriso -osirrox on -indev "$iso" -extract /install payload >/dev/null
+          test -f payload/install/rootfs.squashfs
+          test -f payload/install/vmlinuz
+          test -f payload/install/initrd.img
+          test -f payload/install/manifest.json
+          (cd payload/install && sha256sum -c SHA256SUMS)
+          size="$(stat -c%s payload/install/rootfs.squashfs)"
+          echo "rootfs.squashfs: ${size} bytes"
+          test "$size" -le $((12 * 1024 * 1024 * 1024))
+
+      - name: Upload immutable ISO
+        uses: actions/upload-artifact@v4
+        with:
+          name: immutable-iso
+          path: scripts/immutable/images/*.iso
+          compression-level: 0
+          if-no-files-found: error

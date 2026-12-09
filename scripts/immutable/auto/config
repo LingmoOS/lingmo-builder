@@ -1,0 +1,164 @@
+#!/bin/bash
+#
+# 不可变镜像的 live-build 配置入口。
+#
+# 读取默认流水线的 scripts/lingmo-config/common 与 variant-* 作为基础，
+# 再叠加 scripts/immutable/overlay/，最后执行 lb config。整个过程只读
+# 默认配置，不修改默认流水线的任何文件。
+
+set -e
+set -o pipefail
+
+HERE="$(cd "$(dirname "$0")/.." && pwd)"
+SCRIPTS_DIR="$(cd "$HERE/.." && pwd)"
+BUILDER_DIR="$(cd "$SCRIPTS_DIR/.." && pwd)"
+COMMON_DIR="$SCRIPTS_DIR/lingmo-config/common"
+OVERLAY_DIR="$HERE/overlay"
+
+variant="default"
+arch="$(dpkg --print-architecture)"
+dist="trixie"
+while [ $# -gt 0 ]; do
+    case "$1" in
+    -a | --arch | --architecture | --architectures)
+        arch="$2"
+        shift
+        ;;
+    --distribution)
+        dist="$2"
+        shift
+        ;;
+    --variant)
+        variant="$2"
+        shift
+        ;;
+    --)
+        ;;
+    esac
+    shift
+done
+
+# 默认流水线的 .mirror 优先，其次是不可变目录自己的 .mirror。
+if [ -e "$HERE/.mirror" ]; then
+    lingmo_mirror="$(cat "$HERE/.mirror")"
+elif [ -e "$SCRIPTS_DIR/.mirror" ]; then
+    lingmo_mirror="$(cat "$SCRIPTS_DIR/.mirror")"
+else
+    lingmo_mirror="http://ftp.debian.org/debian"
+fi
+public_lingmo_mirror="$lingmo_mirror"
+
+dist="$(wget -q -O- "$lingmo_mirror/dists/$dist/Release" | awk '/^Codename:/ {print $2}')"
+if [ -z "$dist" ]; then
+    echo "ERROR: immutable build release could not be resolved" >&2
+    exit 1
+fi
+
+# live-build 的 debian-cd 数据目录没有未知发行版条目，与默认流水线保持一致。
+if [ ! -e "${LIVE_BUILD:-/usr/share/live/build}/data/debian-cd/$dist" ]; then
+    if [ -w "${LIVE_BUILD:-/usr/share/live/build}/data/debian-cd" ]; then
+        ln -sf sid "${LIVE_BUILD:-/usr/share/live/build}/data/debian-cd/$dist"
+    else
+        echo "ERROR: Run this first:" >&2
+        echo "ln -sf sid ${LIVE_BUILD:-/usr/share/live/build}/data/debian-cd/$dist" >&2
+        exit 1
+    fi
+fi
+
+# variant-default 在默认仓库里可能是指针文件或符号链接。
+if [ "$variant" = "default" ]; then
+    if [ -L "$SCRIPTS_DIR/lingmo-config/variant-default" ]; then
+        variant="$(basename "$(readlink -f "$SCRIPTS_DIR/lingmo-config/variant-default")")"
+        variant="${variant#variant-}"
+    elif [ -f "$SCRIPTS_DIR/lingmo-config/variant-default" ]; then
+        variant="$(cat "$SCRIPTS_DIR/lingmo-config/variant-default")"
+        variant="${variant#variant-}"
+    else
+        variant="everything"
+    fi
+fi
+
+[ -d "$COMMON_DIR" ] || { echo "ERROR: missing $COMMON_DIR" >&2; exit 1; }
+[ -d "$OVERLAY_DIR" ] || { echo "ERROR: missing $OVERLAY_DIR" >&2; exit 1; }
+
+# 架构相关参数与默认流水线保持一致。
+lb_opts=""
+case "$arch" in
+amd64)
+    # 默认流水线当前把 --linux-flavours 注释掉；这里保持一致。
+    ;;
+i386)
+    lb_opts="$lb_opts --linux-flavours 686-pae"
+    ;;
+arm64)
+    lb_opts="$lb_opts --bootloaders grub-efi --uefi-secure-boot disable"
+    ;;
+armel | armhf)
+    lb_opts="$lb_opts --binary-images hdd --binary-filesystem ext4 --chroot-filesystem none"
+    ;;
+*)
+    echo "WARNING: configuration not tested on arch $arch" >&2
+    ;;
+esac
+
+rm -rf "$HERE/config"
+mkdir -p "$HERE/config"
+cp -rT "$COMMON_DIR" "$HERE/config"
+
+if [ -d "$SCRIPTS_DIR/lingmo-config/variant-$variant" ]; then
+    cp -rTL "$SCRIPTS_DIR/lingmo-config/variant-$variant" "$HERE/config"
+else
+    echo "WARNING: variant-$variant not found; using common configuration only" >&2
+fi
+
+# 不可变流水线专属增量：initramfs 挂载脚本、GRUB A/B 片段与载荷钩子。
+cp -rT "$OVERLAY_DIR" "$HERE/config"
+
+# Phase 1：默认流水线的 linux-image/linux-headers metapackage 会拉入
+# 7.3.4 内核，而 Trixie 的 broadcom-sta-dkms 在该内核上编译失败。
+# VM PoC 不需要该驱动，从不可变副本中移除；默认流水线保持原样。
+for list in "$HERE"/config/package-lists/*.list.chroot; do
+    [ -f "$list" ] || continue
+    if grep -qx 'broadcom-sta-dkms' "$list"; then
+        sed -i '/^broadcom-sta-dkms$/d' "$list"
+        echo "I: immutable: excluded broadcom-sta-dkms from $(basename "$list")" >&2
+    fi
+done
+
+# 基础 lb config 参数与 scripts/auto/config 保持一致；唯一差异是 ISO 卷标。
+# check-parity.sh 会校验这段参数没有漂移。
+lb config noauto \
+    --apt-indices=false \
+    --distribution "$dist" \
+    --debian-installer-distribution "$dist" \
+    --archive-areas "main contrib non-free non-free-firmware" \
+    --debootstrap-options "--keyring=/usr/share/keyrings/debian-archive-keyring.gpg" \
+    --keyring-packages "debian-archive-keyring" \
+    --apt-recommends false \
+    --apt-options "-o DPkg::Options::=\"--force-confnew\" -y --option Acquire::Retries=5 --option Acquire::http::Timeout=30" \
+    --updates true \
+    --backports false \
+    --source false \
+    --bootloaders "grub-efi grub-pc" \
+    --firmware-binary true \
+    --firmware-chroot true \
+    --uefi-secure-boot enable \
+    --initramfs live-boot \
+    --mirror-bootstrap "$lingmo_mirror" \
+    --mirror-debian-installer "$lingmo_mirror" \
+    --mirror-binary "$public_lingmo_mirror" \
+    --iso-application "Lingmo OS" \
+    --iso-publisher "Lingmo OS Community" \
+    --iso-volume "Lingmo OS 5.x Immutable" \
+    --linux-packages "linux-image linux-headers" \
+    --memtest memtest86+ \
+    --mirror-chroot-security "http://deb.debian.org/debian-security" \
+    --mirror-binary-security "http://deb.debian.org/debian-security" \
+    --bootappend-live "boot=live components quiet splash noeject username=lingmo hostname=lingmo live-media-path=${LB_LIVE_DIR:-live} module=${LINGMO_LAYER_MODULE:-core}" \
+    --bootappend-live-failsafe "boot=live components username=lingmo hostname=lingmo noeject memtest noapic noapm nodma nomce nolapic nomodeset nosmp nosplash vga=normal" \
+    --bootappend-install "net.ifnames=0" \
+    --debootstrap-options "--include=apt-transport-https,ca-certificates,openssl" \
+    --security true \
+    --win32-loader false \
+    $lb_opts \
+    "$@"

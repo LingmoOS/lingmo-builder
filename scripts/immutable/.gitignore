@@ -1,0 +1,11 @@
+# Immutable pipeline build outputs; never commit these.
+/config/
+/chroot/
+/binary/
+/cache/
+/images/
+/.build/
+/.lock
+/local/
+/build.log
+/.mirror

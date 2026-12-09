@@ -546,3 +546,24 @@ Open items and known limitations are listed in [TODO.md](TODO.md).
 ## Live installation and SourceForge publishing
 
 See [Live installation and publishing](docs/live-install-publish.md) for the no-OOBE workflow, automatic installer startup, regression tests, and required SourceForge Actions variables/secrets.
+
+## Immutable image pipeline (Phase 1)
+
+`scripts/immutable/` contains a separate pipeline for the L2 immutable image
+(A/B read-only squashfs slots plus a writable overlay). It has its own
+`build.sh`, `auto/config`, chroot and `images/` output; it copies
+`scripts/lingmo-config/` at build time and never writes to it.
+
+```sh
+cd scripts/immutable
+sudo ./build.sh --variant everything
+```
+
+The resulting ISO adds an `/install/` payload (`rootfs.squashfs`, `vmlinuz`,
+`initrd.img`, `manifest.json`, `SHA256SUMS`). The default `scripts/build.sh`
+pipeline, its configuration, output naming and `build.yml` workflow are
+unchanged. Phase 1 also ships a VM proof of concept under
+`scripts/immutable/vm-poc/`; the installer is not modified yet.
+
+See [scripts/immutable/README.md](scripts/immutable/README.md) and
+[scripts/immutable/vm-poc/README.md](scripts/immutable/vm-poc/README.md).
