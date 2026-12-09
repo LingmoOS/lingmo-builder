@@ -26,18 +26,21 @@ for tool in mksquashfs sha256sum stat find sort; do
     command -v "$tool" >/dev/null 2>&1 || { echo "E: missing command $tool" >&2; exit 1; }
 done
 
-# squashfs-tools 在 Debian 13 支持 zstd；不支持时明确失败，避免悄悄换成未验证的压缩。
-# 不用 `mksquashfs -help | grep -q`：pipefail + grep 提前退出会让 mksquashfs
-# 收到 SIGPIPE，导致误判为不支持。
+# squashfs-tools 4.4+ 支持 zstd，但各版本的 `-help` 文案不同（Debian 13 的
+# 4.6.1 会单独列出 zstd，构建容器里的新版不列出），解析帮助文本会误判。
+# 这里用一次真实的压缩探测：能压出 zstd 镜像就说明可用。
 comp="zstd"
-mksquashfs_help="$(mksquashfs -help 2>&1 || true)"
-case "$mksquashfs_help" in
-*zstd*) ;;
-*)
+probe_dir="$(mktemp -d)"
+mkdir -p "$probe_dir/src"
+: >"$probe_dir/src/probe"
+if ! mksquashfs "$probe_dir/src" "$probe_dir/probe.squashfs" \
+    -comp zstd -no-progress -noappend >/dev/null 2>&1; then
+    rm -rf "$probe_dir"
     echo "E: mksquashfs does not support zstd; refusing to build an unverified image" >&2
+    mksquashfs -version 2>&1 | sed 's/^/   /' >&2 || true
     exit 1
-    ;;
-esac
+fi
+rm -rf "$probe_dir"
 
 echo "I: building install/rootfs.squashfs from $CHROOT (comp=$comp)"
 # 确保 FHS 骨架目录存在：initramfs 需要把 /dev、/proc、/sys 等移动进新根。
