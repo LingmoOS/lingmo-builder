@@ -92,12 +92,14 @@ jobs:
 
       - name: Build immutable ISO
         working-directory: scripts/immutable
+        # 正常约 45~60 分钟；低于 6 小时的 runner 上限，卡住时能快速暴露。
+        timeout-minutes: 120
         run: sudo ./build.sh --variant everything
 
       # lb build 的输出全部写入 build.log，失败时必须显式打印，
       # 否则控制台只剩 build.sh 的一行 "ISO build failed"。
       - name: Show immutable build log on failure
-        if: failure()
+        if: failure() || cancelled()
         working-directory: scripts/immutable
         run: |
           if [ -f build.log ]; then
@@ -110,7 +112,7 @@ jobs:
           fi
 
       - name: Upload immutable build log
-        if: failure()
+        if: failure() || cancelled()
         uses: actions/upload-artifact@v4
         with:
           name: immutable-build-log

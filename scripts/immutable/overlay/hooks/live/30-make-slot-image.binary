@@ -42,6 +42,26 @@ if ! mksquashfs "$probe_dir/src" "$probe_dir/probe.squashfs" \
 fi
 rm -rf "$probe_dir"
 
+# binary 阶段 chroot 可能仍挂着 proc/sys/dev 等伪文件系统。mksquashfs 会
+# 去读 /proc/kcore（128TB）和 /proc/kallsyms，直接卡死（CI 上曾跑满 6 小时
+# 被取消）。这里先卸载；已经是空目录时天然无副作用。
+for mnt in \
+    "$CHROOT/proc/sys/fs/binfmt_misc" \
+    "$CHROOT/proc" \
+    "$CHROOT/sys" \
+    "$CHROOT/dev/pts" \
+    "$CHROOT/dev/shm" \
+    "$CHROOT/dev" \
+    "$CHROOT/run"; do
+    if mountpoint -q "$mnt" 2>/dev/null; then
+        umount -l "$mnt" 2>/dev/null || true
+    fi
+done
+if [ -e "$CHROOT/proc/kcore" ]; then
+    echo "E: $CHROOT/proc is still mounted; mksquashfs would hang, aborting" >&2
+    exit 1
+fi
+
 echo "I: building install/rootfs.squashfs from $CHROOT (comp=$comp)"
 # 确保 FHS 骨架目录存在：initramfs 需要把 /dev、/proc、/sys 等移动进新根。
 for d in dev proc sys run mnt media tmp root home srv opt etc var usr boot; do
