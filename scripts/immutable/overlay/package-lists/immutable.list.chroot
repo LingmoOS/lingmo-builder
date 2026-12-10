@@ -4,3 +4,9 @@
 # 的运行时组件，避免修改默认流水线。
 initramfs-tools
 grub-common
+# 安装器在目标系统里执行 grub-install --target=x86_64-efi。
+# 注意不能用 grub-efi/grub-efi-amd64（与基础镜像的 grub-pc 冲突），
+# 只装 -bin 包即可提供 /usr/lib/grub/x86_64-efi 模块；再加 efibootmgr
+# 写 NVRAM，避免安装阶段再依赖网络/介质仓库。
+grub-efi-amd64-bin
+efibootmgr
