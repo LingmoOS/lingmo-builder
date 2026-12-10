@@ -61,3 +61,12 @@ Known limitations:
 - The payload is not signed; SHA-256 only. dm-verity/signature is L3.
 - `rootfs.squashfs` must stay at or below 12 GiB; the hook fails otherwise.
 - `slots.env` is derived from `slots.json` for GRUB. GRUB does not parse JSON.
+
+## Installer integration
+
+The Calamares modules for the immutable layout live in the
+`lingmo-installer-config` repository (`immutable-ci` branch) under
+`calamares-modules/`. The installer mounts the overlay directly on the target
+root: moving a mount that lives under a shared mountpoint (`/tmp`) is rejected
+by the kernel during a Calamares run.
+
