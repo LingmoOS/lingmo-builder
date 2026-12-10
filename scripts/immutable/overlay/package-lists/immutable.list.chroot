@@ -10,3 +10,7 @@ grub-common
 # 写 NVRAM，避免安装阶段再依赖网络/介质仓库。
 grub-efi-amd64-bin
 efibootmgr
+# b43 固件的 postinst 会联网下载固件，CI 中不稳定，且使构建不可复现。
+# 默认流水线不受影响，这里只在不可变镜像中排除。
+!firmware-b43-installer
+!firmware-b43legacy-installer
