@@ -50,7 +50,7 @@ jobs:
             gpg cpio zstd \
             gettext \
             sudo git jq python3-yaml \
-            debhelper libglib2.0-bin fakeroot dpkg-dev
+            debhelper libglib2.0-bin fakeroot dpkg-dev build-essential
 
       - name: Use Lingmo live-build
         run: |
