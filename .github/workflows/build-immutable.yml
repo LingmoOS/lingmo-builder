@@ -144,6 +144,8 @@ jobs:
           test -f payload/install/initrd.img
           test -f payload/install/manifest.json
           (cd payload/install && sha256sum -c SHA256SUMS)
+          echo "===== manifest ====="
+          cat payload/install/manifest.json
           size="$(stat -c%s payload/install/rootfs.squashfs)"
           echo "rootfs.squashfs: ${size} bytes"
           test "$size" -le $((12 * 1024 * 1024 * 1024))

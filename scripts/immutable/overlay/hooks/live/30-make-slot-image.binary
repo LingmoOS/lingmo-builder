@@ -97,7 +97,10 @@ version="$(awk -F= '/^MajorVersion=/{print $2; exit}' "$CHROOT/etc/os-version" 2
 version="${version:-unknown}"
 build="$(awk -F= '/^OsBuild=/{print $2; exit}' "$CHROOT/etc/os-version" 2>/dev/null || true)"
 build="${build:-unknown}"
-arch="$(dpkg-query --admindir="$CHROOT/var/lib/dpkg" -W -f='${Architecture}' base-files 2>/dev/null || dpkg --print-architecture)"
+arch="$(dpkg-query --admindir="$CHROOT/var/lib/dpkg" -W -f='${Architecture}' libc6 2>/dev/null || true)"
+case "$arch" in
+"" | all | unknown) arch="$(dpkg --print-architecture)" ;;
+esac
 arch="${arch:-unknown}"
 
 image_sha="$(sha256sum "$OUT/rootfs.squashfs" | awk '{print $1}')"
