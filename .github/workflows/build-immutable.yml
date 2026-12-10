@@ -120,6 +120,16 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
+      # xorriso 的 -extract 会把源目录复制成目标路径本身，
+      # 所以目标必须写成 payload/install，否则会得到 payload/rootfs.squashfs。
+      - name: Upload immutable ISO
+        uses: actions/upload-artifact@v4
+        with:
+          name: immutable-iso
+          path: scripts/immutable/images/*.iso
+          compression-level: 0
+          if-no-files-found: error
+
       - name: Verify install payload
         working-directory: scripts/immutable
         run: |
@@ -127,7 +137,8 @@ jobs:
           iso="$(ls -1 images/*.iso | head -n1)"
           [ -n "$iso" ] || { echo "ERROR: no ISO produced" >&2; exit 1; }
           mkdir -p payload
-          xorriso -osirrox on -indev "$iso" -extract /install payload >/dev/null
+          xorriso -osirrox on -return_with SORRY 0 -indev "$iso" \
+            -extract /install payload/install >/dev/null
           test -f payload/install/rootfs.squashfs
           test -f payload/install/vmlinuz
           test -f payload/install/initrd.img
@@ -136,11 +147,3 @@ jobs:
           size="$(stat -c%s payload/install/rootfs.squashfs)"
           echo "rootfs.squashfs: ${size} bytes"
           test "$size" -le $((12 * 1024 * 1024 * 1024))
-
-      - name: Upload immutable ISO
-        uses: actions/upload-artifact@v4
-        with:
-          name: immutable-iso
-          path: scripts/immutable/images/*.iso
-          compression-level: 0
-          if-no-files-found: error
