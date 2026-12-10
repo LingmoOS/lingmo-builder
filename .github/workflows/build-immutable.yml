@@ -84,6 +84,9 @@ jobs:
           set -e
           git clone --depth 1 --branch immutable-ci \
             https://github.com/LingmoOS/lingmo-installer-config /tmp/installer-config
+          # 现有测试会读取同级目录下的 Calamares 源码树。
+          git clone --depth 1 \
+            https://github.com/LingmoOS/lingmo-installer /tmp/lingmo-installer
           cd /tmp/installer-config
           python3 -m unittest discover -s tests
           dpkg-buildpackage -b -uc -us
