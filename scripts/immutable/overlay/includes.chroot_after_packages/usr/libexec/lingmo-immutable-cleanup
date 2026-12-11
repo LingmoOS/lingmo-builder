@@ -1,0 +1,42 @@
+#!/bin/sh
+# SPDX-FileCopyrightText: 2026 LingmoOS Contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# 已安装的不可变系统沿用 live 根文件系统作为 squashfs 载荷，因此会带上
+# live 会话的安装器入口。首次启动时清理这些入口，避免桌面与 dock 继续
+# 出现“安装 Lingmo OS”。live ISO 没有 lingmo.slot= 启动参数，不受影响。
+set -eu
+
+STATE_DIR=/var/lib/lingmo
+STAMP="$STATE_DIR/installed-cleanup.done"
+
+if [ -e "$STAMP" ]; then
+    exit 0
+fi
+
+# live 会话默认登录后的自启项与供给它们的脚本。
+rm -f /etc/xdg/autostart/calamares-desktop-icon.desktop
+rm -f /etc/xdg/autostart/lingmo-live-installer.desktop
+rm -f /usr/lib/live/config/1165-create-installer-shortcut
+rm -f /usr/share/applications/lingmo-installer-config.desktop
+
+# 删除已经生成到用户桌面的快捷方式。
+for desktop in /home/*/Desktop /root/Desktop; do
+    [ -d "$desktop" ] || continue
+    rm -f "$desktop/lingmo-installer-config.desktop"
+done
+
+# dock 固定项：去掉 [lingmo-installer-config] 段。
+if [ -f /etc/lingmo-dock-list.conf ] &&
+   grep -qx '\[lingmo-installer-config\]' /etc/lingmo-dock-list.conf; then
+    temp=$(mktemp /etc/lingmo-dock-list.conf.XXXXXX)
+    awk '
+        /^\[/ { skip = ($0 == "[lingmo-installer-config]") }
+        !skip { print }
+    ' /etc/lingmo-dock-list.conf >"$temp"
+    chmod 0644 "$temp"
+    mv "$temp" /etc/lingmo-dock-list.conf
+fi
+
+mkdir -p "$STATE_DIR"
+touch "$STAMP"

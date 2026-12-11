@@ -1,0 +1,16 @@
+[Unit]
+Description=Remove live-session installer leftovers on installed immutable systems
+# /run/lingmo/lower 只在 initramfs 以 squashfs 为 lower 组装 overlay 根时存在，
+# 即已安装的不可变系统；live ISO 直接以 live 介质为根，不会命中。
+ConditionPathExists=/run/lingmo/lower
+ConditionPathExists=!/var/lib/lingmo/installed-cleanup.done
+Before=display-manager.service
+After=local-fs.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/lingmo-immutable-cleanup
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target
