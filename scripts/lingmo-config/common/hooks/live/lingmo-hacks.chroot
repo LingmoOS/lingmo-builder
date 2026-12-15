@@ -58,6 +58,10 @@ apt remove sddm -y | true
 apt autoremove -y | true
 # apt update | true
 
+if [ -d /var/cache/man ]; then
+  chown -R man:man /var/cache/man || exit $?
+fi
+
 # Enable lingmo-dm as the display manager and boot to the graphical
 # target instead of a TTY. SDDM was removed above, so lingmo-dm (which
 # ships Alias=display-manager.service) takes over; without enabling it
@@ -112,7 +116,7 @@ VARIANT="${VARIANT}"
 VARIANT_ID="${VARIANT_ID}"
 HOME_URL="https://lingmo.org/"
 SUPPORT_URL="https://lingmo.org/support"
-BUG_REPORT_URL="https://bugs.lingmo.org/"
+BUG_REPORT_URL="https://github.com/orgs/LingmoOS/discussions"
 EOF
 
 rm /etc/os-release
