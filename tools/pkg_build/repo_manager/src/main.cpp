@@ -22,8 +22,8 @@ void printUsage(const char* programName) {
 
 int main(int argc, char* argv[]) {
     setlocale(LC_ALL, "");
-    bindtextdomain("lingmo-repotool", "/usr/share/locale");
-    textdomain("lingmo-repotool");
+    bindtextdomain("lingmo-pkgbuild", "/usr/share/locale");
+    textdomain("lingmo-pkgbuild");
 
     try {
         if (argc < 2) {

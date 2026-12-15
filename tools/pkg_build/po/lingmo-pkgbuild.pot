@@ -1,0 +1,353 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the lingmo-pkgbuild package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: lingmo-pkgbuild 0.1.1\n"
+"Report-Msgid-Bugs-To: team@lingmo.org\n"
+"POT-Creation-Date: 2026-12-16 03:39+0800\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: tools/pkg_build/src/main.cpp:10
+msgid "Lingmo OS Package Build Tool"
+msgstr ""
+
+#: tools/pkg_build/src/main.cpp:11 tools/pkg_build/repo_manager/src/main.cpp:13
+msgid "Usage:"
+msgstr ""
+
+#: tools/pkg_build/src/main.cpp:12
+msgid "options"
+msgstr ""
+
+#: tools/pkg_build/src/main.cpp:12
+msgid "directory"
+msgstr ""
+
+#: tools/pkg_build/src/main.cpp:13 tools/pkg_build/repo_manager/src/main.cpp:17
+msgid "Options:"
+msgstr ""
+
+#: tools/pkg_build/src/main.cpp:14
+msgid "Show this help message"
+msgstr ""
+
+#: tools/pkg_build/src/main.cpp:15
+msgid "Specify output directory"
+msgstr ""
+
+#: tools/pkg_build/src/main.cpp:15 tools/pkg_build/src/main.cpp:16
+#: tools/pkg_build/src/main.cpp:17
+msgid "default"
+msgstr ""
+
+#: tools/pkg_build/src/main.cpp:16
+msgid "Specify build directory"
+msgstr ""
+
+#: tools/pkg_build/src/main.cpp:17
+msgid "Specify number of parallel builds"
+msgstr ""
+
+#: tools/pkg_build/src/main.cpp:18
+msgid "Do not sign the package"
+msgstr ""
+
+#: tools/pkg_build/src/main.cpp:19
+msgid "Specify signing key"
+msgstr ""
+
+#: tools/pkg_build/src/main.cpp:20
+msgid "Skip build dependency check"
+msgstr ""
+
+#: tools/pkg_build/src/main.cpp:21
+msgid "Clean build directory before and after build"
+msgstr ""
+
+#: tools/pkg_build/src/main.cpp:22
+msgid "Note: Build dependency check requires root privileges"
+msgstr ""
+
+#: tools/pkg_build/src/main.cpp:53
+msgid "Error: Missing output directory argument"
+msgstr ""
+
+#: tools/pkg_build/src/main.cpp:59
+msgid "Error: Missing build directory argument"
+msgstr ""
+
+#: tools/pkg_build/src/main.cpp:72 tools/pkg_build/src/main.cpp:87
+msgid "Error: Number of parallel builds must be greater than 0"
+msgstr ""
+
+#: tools/pkg_build/src/main.cpp:76 tools/pkg_build/src/main.cpp:91
+msgid "Error: Invalid number of parallel builds"
+msgstr ""
+
+#: tools/pkg_build/src/main.cpp:81
+msgid "Error: Missing parallel build count argument"
+msgstr ""
+
+#: tools/pkg_build/src/main.cpp:98
+msgid "Error: Missing signing key argument"
+msgstr ""
+
+#: tools/pkg_build/src/main.cpp:107
+msgid "Error: Unknown option"
+msgstr ""
+
+#: tools/pkg_build/src/main.cpp:115
+msgid "Error: Please specify source directory"
+msgstr ""
+
+#: tools/pkg_build/src/main.cpp:120
+msgid "Error: Source directory does not exist"
+msgstr ""
+
+#: tools/pkg_build/src/main.cpp:140
+msgid "Build dependency check failed"
+msgstr ""
+
+#: tools/pkg_build/src/main.cpp:149
+msgid "Building"
+msgstr ""
+
+#: tools/pkg_build/src/main.cpp:151
+msgid "Failed to build"
+msgstr ""
+
+#: tools/pkg_build/src/main.cpp:157
+msgid "Some packages failed to build"
+msgstr ""
+
+#: tools/pkg_build/src/main.cpp:161
+msgid "All packages built successfully"
+msgstr ""
+
+#: tools/pkg_build/src/main.cpp:162
+msgid "Build artifacts are located at"
+msgstr ""
+
+#: tools/pkg_build/src/main.cpp:172
+#: tools/pkg_build/repo_manager/src/main.cpp:97
+msgid "Error"
+msgstr ""
+
+#: tools/pkg_build/src/lingmo_pkgbuild.cpp:26
+#: tools/pkg_build/src/lingmo_pkgbuild.cpp:227
+msgid "Unable to open changelog file"
+msgstr ""
+
+#: tools/pkg_build/src/lingmo_pkgbuild.cpp:39
+msgid "Unable to get package name from changelog"
+msgstr ""
+
+#: tools/pkg_build/src/lingmo_pkgbuild.cpp:60
+#: tools/pkg_build/src/lingmo_pkgbuild.cpp:168
+msgid "Failed to copy source files"
+msgstr ""
+
+#: tools/pkg_build/src/lingmo_pkgbuild.cpp:65
+msgid "Warning: Unable to get version from changelog"
+msgstr ""
+
+#: tools/pkg_build/src/lingmo_pkgbuild.cpp:69
+msgid "Failed to parse control file"
+msgstr ""
+
+#: tools/pkg_build/src/lingmo_pkgbuild.cpp:184
+msgid "Failed to create orig tarball"
+msgstr ""
+
+#: tools/pkg_build/src/lingmo_pkgbuild.cpp:206
+msgid "Build command failed"
+msgstr ""
+
+#: tools/pkg_build/src/lingmo_pkgbuild.cpp:211
+msgid "Failed to copy artifacts"
+msgstr ""
+
+#: tools/pkg_build/src/lingmo_pkgbuild.cpp:217
+#: tools/pkg_build/src/lingmo_pkgbuild.cpp:351
+msgid "Build failed"
+msgstr ""
+
+#: tools/pkg_build/src/lingmo_pkgbuild.cpp:223
+msgid "Parsing changelog file"
+msgstr ""
+
+#: tools/pkg_build/src/lingmo_pkgbuild.cpp:249
+msgid "Parsing control file"
+msgstr ""
+
+#: tools/pkg_build/src/lingmo_pkgbuild.cpp:253
+msgid "Unable to open control file"
+msgstr ""
+
+#: tools/pkg_build/src/lingmo_pkgbuild.cpp:304
+msgid "Error: Package name not found"
+msgstr ""
+
+#: tools/pkg_build/src/lingmo_pkgbuild.cpp:308
+msgid "Warning: Version not found, using default version 0.1.0"
+msgstr ""
+
+#: tools/pkg_build/src/lingmo_pkgbuild.cpp:318
+msgid "Error: Architecture not found"
+msgstr ""
+
+#: tools/pkg_build/src/lingmo_pkgbuild.cpp:324
+msgid "Control file validation failed"
+msgstr ""
+
+#: tools/pkg_build/src/lingmo_pkgbuild.cpp:328
+msgid "Control file parsed successfully"
+msgstr ""
+
+#: tools/pkg_build/src/lingmo_pkgbuild.cpp:339
+msgid "Copy file failed"
+msgstr ""
+
+#: tools/pkg_build/src/lingmo_pkgbuild.cpp:369
+msgid "Copy artifacts failed"
+msgstr ""
+
+#: tools/pkg_build/src/lingmo_pkgbuild.cpp:382
+msgid "Error: Build dependency check requires root privileges"
+msgstr ""
+
+#: tools/pkg_build/src/lingmo_pkgbuild.cpp:383
+msgid "Please run with sudo"
+msgstr ""
+
+#: tools/pkg_build/src/lingmo_pkgbuild.cpp:388
+msgid "Checking build dependencies..."
+msgstr ""
+
+#: tools/pkg_build/src/lingmo_pkgbuild.cpp:391
+msgid "Error: Failed to update package list"
+msgstr ""
+
+#: tools/pkg_build/src/lingmo_pkgbuild.cpp:401
+msgid "Checking dependencies for"
+msgstr ""
+
+#: tools/pkg_build/src/lingmo_pkgbuild.cpp:405
+msgid "Error: Failed to install build dependencies for"
+msgstr ""
+
+#: tools/pkg_build/src/lingmo_pkgbuild.cpp:411
+msgid "All build dependencies checked"
+msgstr ""
+
+#: tools/pkg_build/repo_manager/src/main.cpp:12
+msgid "Lingmo OS Repository Management Tool"
+msgstr ""
+
+#: tools/pkg_build/repo_manager/src/main.cpp:14
+#: tools/pkg_build/repo_manager/src/main.cpp:15
+#: tools/pkg_build/repo_manager/src/main.cpp:16
+msgid "codename"
+msgstr ""
+
+#: tools/pkg_build/repo_manager/src/main.cpp:14
+msgid "repository directory"
+msgstr ""
+
+#: tools/pkg_build/repo_manager/src/main.cpp:15
+msgid "changes file/directory"
+msgstr ""
+
+#: tools/pkg_build/repo_manager/src/main.cpp:16
+msgid "deb file/directory"
+msgstr ""
+
+#: tools/pkg_build/repo_manager/src/main.cpp:18
+msgid "Initialize a new repository"
+msgstr ""
+
+#: tools/pkg_build/repo_manager/src/main.cpp:19
+msgid "Import changes file(s) to repository"
+msgstr ""
+
+#: tools/pkg_build/repo_manager/src/main.cpp:20
+msgid "Import deb package(s) to repository"
+msgstr ""
+
+#: tools/pkg_build/repo_manager/src/main.cpp:39
+msgid "Error: --init requires codename and repository directory"
+msgstr ""
+
+#: tools/pkg_build/repo_manager/src/main.cpp:50
+msgid "Error: -c requires codename and changes file/directory"
+msgstr ""
+
+#: tools/pkg_build/repo_manager/src/main.cpp:59
+#: tools/pkg_build/repo_manager/src/main.cpp:82
+msgid "Error: Current directory is not a repository"
+msgstr ""
+
+#: tools/pkg_build/repo_manager/src/main.cpp:73
+msgid "Error: -deb requires codename and deb file/directory"
+msgstr ""
+
+#: tools/pkg_build/repo_manager/src/repo_manager.cpp:17
+msgid "Error: reprepro not found. Please install with:"
+msgstr ""
+
+#: tools/pkg_build/repo_manager/src/repo_manager.cpp:37
+msgid "Error: Unable to create distributions file"
+msgstr ""
+
+#: tools/pkg_build/repo_manager/src/repo_manager.cpp:59
+msgid "Error: Failed to create repository configuration"
+msgstr ""
+
+#: tools/pkg_build/repo_manager/src/repo_manager.cpp:63
+msgid "Repository initialized successfully at"
+msgstr ""
+
+#: tools/pkg_build/repo_manager/src/repo_manager.cpp:73
+msgid "Error: Changes file not found"
+msgstr ""
+
+#: tools/pkg_build/repo_manager/src/repo_manager.cpp:91
+msgid "Error: Directory not found"
+msgstr ""
+
+#: tools/pkg_build/repo_manager/src/repo_manager.cpp:98
+msgid "Importing"
+msgstr ""
+
+#: tools/pkg_build/repo_manager/src/repo_manager.cpp:100
+msgid "Failed to import"
+msgstr ""
+
+#: tools/pkg_build/repo_manager/src/repo_manager.cpp:129
+msgid "Warning: Failed to import source package"
+msgstr ""
+
+#: tools/pkg_build/repo_manager/src/repo_manager.cpp:154
+msgid "Importing source"
+msgstr ""
+
+#: tools/pkg_build/repo_manager/src/repo_manager.cpp:161
+msgid "Failed to import source"
+msgstr ""
+
+#: tools/pkg_build/repo_manager/src/repo_manager.cpp:170
+msgid "Importing binary"
+msgstr ""
+
+#: tools/pkg_build/repo_manager/src/repo_manager.cpp:177
+msgid "Failed to import binary"
+msgstr ""

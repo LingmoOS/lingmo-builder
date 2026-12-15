@@ -5,9 +5,9 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: lingmo-pkgbuild 0.1.0\n"
+"Project-Id-Version: lingmo-pkgbuild 0.1.1\n"
 "Report-Msgid-Bugs-To: team@lingmo.org\n"
-"POT-Creation-Date: 2024-02-19 14:00+0800\n"
+"POT-Creation-Date: 2026-12-16 03:39+0800\n"
 "PO-Revision-Date: 2024-02-19 14:00+0800\n"
 "Last-Translator: Lingmo OS Team <team@lingmo.org>\n"
 "Language-Team: Chinese (simplified) <i18n-zh@googlegroups.com>\n"
@@ -16,206 +16,341 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
+#: tools/pkg_build/src/main.cpp:10
 msgid "Lingmo OS Package Build Tool"
 msgstr "Lingmo OS 包构建工具"
 
+#: tools/pkg_build/src/main.cpp:11 tools/pkg_build/repo_manager/src/main.cpp:13
 msgid "Usage:"
 msgstr "用法:"
 
+#: tools/pkg_build/src/main.cpp:12
+msgid "options"
+msgstr "选项"
+
+#: tools/pkg_build/src/main.cpp:12
+msgid "directory"
+msgstr "目录"
+
+#: tools/pkg_build/src/main.cpp:13 tools/pkg_build/repo_manager/src/main.cpp:17
 msgid "Options:"
 msgstr "选项:"
 
+#: tools/pkg_build/src/main.cpp:14
 msgid "Show this help message"
 msgstr "显示帮助信息"
 
+#: tools/pkg_build/src/main.cpp:15
 msgid "Specify output directory"
 msgstr "指定输出目录"
 
+#: tools/pkg_build/src/main.cpp:15 tools/pkg_build/src/main.cpp:16
+#: tools/pkg_build/src/main.cpp:17
+msgid "default"
+msgstr "默认"
+
+#: tools/pkg_build/src/main.cpp:16
 msgid "Specify build directory"
 msgstr "指定构建目录"
 
+#: tools/pkg_build/src/main.cpp:17
 msgid "Specify number of parallel builds"
 msgstr "指定并行构建数量"
 
+#: tools/pkg_build/src/main.cpp:18
 msgid "Do not sign the package"
 msgstr "不对包进行签名"
 
+#: tools/pkg_build/src/main.cpp:19
 msgid "Specify signing key"
 msgstr "指定签名密钥"
 
+#: tools/pkg_build/src/main.cpp:20
 msgid "Skip build dependency check"
 msgstr "跳过构建依赖检查"
 
+#: tools/pkg_build/src/main.cpp:21
 msgid "Clean build directory before and after build"
 msgstr "在构建前后清理构建目录"
 
+#: tools/pkg_build/src/main.cpp:22
 msgid "Note: Build dependency check requires root privileges"
 msgstr "注意: 构建依赖检查需要 root 权限"
 
-msgid "Building"
-msgstr "正在构建"
-
-msgid "Failed to build"
-msgstr "构建失败"
-
-msgid "Successfully built"
-msgstr "成功构建"
-
+#: tools/pkg_build/src/main.cpp:53
 msgid "Error: Missing output directory argument"
 msgstr "错误: 输出目录参数缺失"
 
+#: tools/pkg_build/src/main.cpp:59
 msgid "Error: Missing build directory argument"
 msgstr "错误: 构建目录参数缺失"
 
+#: tools/pkg_build/src/main.cpp:72 tools/pkg_build/src/main.cpp:87
 msgid "Error: Number of parallel builds must be greater than 0"
 msgstr "错误: 并行构建数量必须大于0"
 
+#: tools/pkg_build/src/main.cpp:76 tools/pkg_build/src/main.cpp:91
 msgid "Error: Invalid number of parallel builds"
 msgstr "错误: 无效的并行构建数量"
 
+#: tools/pkg_build/src/main.cpp:81
+msgid "Error: Missing parallel build count argument"
+msgstr "错误: 缺少并行构建数量参数"
+
+#: tools/pkg_build/src/main.cpp:98
 msgid "Error: Missing signing key argument"
 msgstr "错误: 签名密钥参数缺失"
 
+#: tools/pkg_build/src/main.cpp:107
 msgid "Error: Unknown option"
 msgstr "错误: 未知选项"
 
+#: tools/pkg_build/src/main.cpp:115
 msgid "Error: Please specify source directory"
 msgstr "错误: 请指定源目录"
 
+#: tools/pkg_build/src/main.cpp:120
 msgid "Error: Source directory does not exist"
 msgstr "错误: 源码目录不存在"
 
+#: tools/pkg_build/src/main.cpp:140
+msgid "Build dependency check failed"
+msgstr "构建依赖检查失败"
+
+#: tools/pkg_build/src/main.cpp:149
+msgid "Building"
+msgstr "正在构建"
+
+#: tools/pkg_build/src/main.cpp:151
+msgid "Failed to build"
+msgstr "构建失败"
+
+#: tools/pkg_build/src/main.cpp:157
 msgid "Some packages failed to build"
 msgstr "部分包构建失败"
 
+#: tools/pkg_build/src/main.cpp:161
 msgid "All packages built successfully"
 msgstr "所有包构建完成"
 
+#: tools/pkg_build/src/main.cpp:162
 msgid "Build artifacts are located at"
 msgstr "构建产物位于"
 
+#: tools/pkg_build/src/main.cpp:172
+#: tools/pkg_build/repo_manager/src/main.cpp:97
 msgid "Error"
 msgstr "错误"
 
+#: tools/pkg_build/src/lingmo_pkgbuild.cpp:26
+#: tools/pkg_build/src/lingmo_pkgbuild.cpp:227
 msgid "Unable to open changelog file"
 msgstr "无法打开 changelog 文件"
 
+#: tools/pkg_build/src/lingmo_pkgbuild.cpp:39
 msgid "Unable to get package name from changelog"
 msgstr "无法从 changelog 获取包名"
 
+#: tools/pkg_build/src/lingmo_pkgbuild.cpp:60
+#: tools/pkg_build/src/lingmo_pkgbuild.cpp:168
 msgid "Failed to copy source files"
 msgstr "复制源文件失败"
 
+#: tools/pkg_build/src/lingmo_pkgbuild.cpp:65
 msgid "Warning: Unable to get version from changelog"
 msgstr "警告: 无法从 changelog 获取版本号"
 
+#: tools/pkg_build/src/lingmo_pkgbuild.cpp:69
 msgid "Failed to parse control file"
 msgstr "无法解析 control 文件"
 
+#: tools/pkg_build/src/lingmo_pkgbuild.cpp:184
 msgid "Failed to create orig tarball"
 msgstr "创建源码包失败"
 
+#: tools/pkg_build/src/lingmo_pkgbuild.cpp:206
 msgid "Build command failed"
 msgstr "构建命令失败"
 
+#: tools/pkg_build/src/lingmo_pkgbuild.cpp:211
 msgid "Failed to copy artifacts"
 msgstr "复制产物失败"
 
+#: tools/pkg_build/src/lingmo_pkgbuild.cpp:217
+#: tools/pkg_build/src/lingmo_pkgbuild.cpp:351
 msgid "Build failed"
 msgstr "构建失败"
 
+#: tools/pkg_build/src/lingmo_pkgbuild.cpp:223
 msgid "Parsing changelog file"
 msgstr "正在解析 changelog 文件"
 
+#: tools/pkg_build/src/lingmo_pkgbuild.cpp:249
+msgid "Parsing control file"
+msgstr "正在解析 control 文件"
+
+#: tools/pkg_build/src/lingmo_pkgbuild.cpp:253
+msgid "Unable to open control file"
+msgstr "无法打开 control 文件"
+
+#: tools/pkg_build/src/lingmo_pkgbuild.cpp:304
+msgid "Error: Package name not found"
+msgstr "错误: 未找到软件包名称"
+
+#: tools/pkg_build/src/lingmo_pkgbuild.cpp:308
+msgid "Warning: Version not found, using default version 0.1.0"
+msgstr "警告: 未找到版本号，使用默认版本 0.1.0"
+
+#: tools/pkg_build/src/lingmo_pkgbuild.cpp:318
+msgid "Error: Architecture not found"
+msgstr "错误: 未找到架构"
+
+#: tools/pkg_build/src/lingmo_pkgbuild.cpp:324
+msgid "Control file validation failed"
+msgstr "control 文件校验失败"
+
+#: tools/pkg_build/src/lingmo_pkgbuild.cpp:328
+msgid "Control file parsed successfully"
+msgstr "control 文件解析成功"
+
+#: tools/pkg_build/src/lingmo_pkgbuild.cpp:339
+msgid "Copy file failed"
+msgstr "复制文件失败"
+
+#: tools/pkg_build/src/lingmo_pkgbuild.cpp:369
+msgid "Copy artifacts failed"
+msgstr "复制构建产物失败"
+
+#: tools/pkg_build/src/lingmo_pkgbuild.cpp:382
 msgid "Error: Build dependency check requires root privileges"
 msgstr "错误: 构建依赖检查需要 root 权限"
 
+#: tools/pkg_build/src/lingmo_pkgbuild.cpp:383
 msgid "Please run with sudo"
 msgstr "请使用 sudo 运行"
 
+#: tools/pkg_build/src/lingmo_pkgbuild.cpp:388
 msgid "Checking build dependencies..."
 msgstr "正在检查构建依赖..."
 
+#: tools/pkg_build/src/lingmo_pkgbuild.cpp:391
 msgid "Error: Failed to update package list"
 msgstr "错误: 更新包列表失败"
 
+#: tools/pkg_build/src/lingmo_pkgbuild.cpp:401
 msgid "Checking dependencies for"
 msgstr "正在检查依赖"
 
+#: tools/pkg_build/src/lingmo_pkgbuild.cpp:405
 msgid "Error: Failed to install build dependencies for"
 msgstr "错误: 安装构建依赖失败"
 
+#: tools/pkg_build/src/lingmo_pkgbuild.cpp:411
 msgid "All build dependencies checked"
 msgstr "所有构建依赖检查完成"
 
-msgid "Error: reprepro not found. Please install with:"
-msgstr "错误: 未找到 reprepro。请使用以下命令安装:"
+#: tools/pkg_build/repo_manager/src/main.cpp:12
+msgid "Lingmo OS Repository Management Tool"
+msgstr "Lingmo OS 仓库管理工具"
 
-msgid "Error: Unable to create distributions file"
-msgstr "错误: 无法创建 distributions 文件"
-
-msgid "Error: Failed to create repository configuration"
-msgstr "错误: 创建仓库配置失败"
-
-msgid "Repository initialized successfully at"
-msgstr "仓库成功初始化于"
-
-msgid "Error: Changes file not found"
-msgstr "错误: 未找到 changes 文件"
-
-msgid "Error: Directory not found"
-msgstr "错误: 未找到目录"
-
-msgid "Importing"
-msgstr "正在导入"
-
-msgid "Failed to import"
-msgstr "导入失败"
-
-msgid "Import changes file(s) to repository"
-msgstr "导入 changes 文件到仓库"
-
-msgid "Initialize a new repository"
-msgstr "初始化新仓库"
-
-msgid "Error: --init requires codename and repository directory"
-msgstr "错误: --init 需要代号和仓库目录"
-
-msgid "Error: -c requires codename and changes file/directory"
-msgstr "错误: -c 需要代号和 changes 文件/目录"
-
-msgid "Error: Current directory is not a repository"
-msgstr "错误: 当前目录不是仓库"
-
+#: tools/pkg_build/repo_manager/src/main.cpp:14
+#: tools/pkg_build/repo_manager/src/main.cpp:15
+#: tools/pkg_build/repo_manager/src/main.cpp:16
 msgid "codename"
 msgstr "代号"
 
-msgid "changes file/directory"
-msgstr "changes 文件/目录"
-
+#: tools/pkg_build/repo_manager/src/main.cpp:14
 msgid "repository directory"
 msgstr "仓库目录"
 
+#: tools/pkg_build/repo_manager/src/main.cpp:15
+msgid "changes file/directory"
+msgstr "changes 文件/目录"
+
+#: tools/pkg_build/repo_manager/src/main.cpp:16
 msgid "deb file/directory"
 msgstr "deb 文件/目录"
 
+#: tools/pkg_build/repo_manager/src/main.cpp:18
+msgid "Initialize a new repository"
+msgstr "初始化新仓库"
+
+#: tools/pkg_build/repo_manager/src/main.cpp:19
+msgid "Import changes file(s) to repository"
+msgstr "导入 changes 文件到仓库"
+
+#: tools/pkg_build/repo_manager/src/main.cpp:20
 msgid "Import deb package(s) to repository"
 msgstr "导入 deb 包到仓库"
 
+#: tools/pkg_build/repo_manager/src/main.cpp:39
+msgid "Error: --init requires codename and repository directory"
+msgstr "错误: --init 需要代号和仓库目录"
+
+#: tools/pkg_build/repo_manager/src/main.cpp:50
+msgid "Error: -c requires codename and changes file/directory"
+msgstr "错误: -c 需要代号和 changes 文件/目录"
+
+#: tools/pkg_build/repo_manager/src/main.cpp:59
+#: tools/pkg_build/repo_manager/src/main.cpp:82
+msgid "Error: Current directory is not a repository"
+msgstr "错误: 当前目录不是仓库"
+
+#: tools/pkg_build/repo_manager/src/main.cpp:73
 msgid "Error: -deb requires codename and deb file/directory"
 msgstr "错误: -deb 需要代号和 deb 文件/目录"
 
+#: tools/pkg_build/repo_manager/src/repo_manager.cpp:17
+msgid "Error: reprepro not found. Please install with:"
+msgstr "错误: 未找到 reprepro。请使用以下命令安装:"
+
+#: tools/pkg_build/repo_manager/src/repo_manager.cpp:37
+msgid "Error: Unable to create distributions file"
+msgstr "错误: 无法创建 distributions 文件"
+
+#: tools/pkg_build/repo_manager/src/repo_manager.cpp:59
+msgid "Error: Failed to create repository configuration"
+msgstr "错误: 创建仓库配置失败"
+
+#: tools/pkg_build/repo_manager/src/repo_manager.cpp:63
+msgid "Repository initialized successfully at"
+msgstr "仓库成功初始化于"
+
+#: tools/pkg_build/repo_manager/src/repo_manager.cpp:73
+msgid "Error: Changes file not found"
+msgstr "错误: 未找到 changes 文件"
+
+#: tools/pkg_build/repo_manager/src/repo_manager.cpp:91
+msgid "Error: Directory not found"
+msgstr "错误: 未找到目录"
+
+#: tools/pkg_build/repo_manager/src/repo_manager.cpp:98
+msgid "Importing"
+msgstr "正在导入"
+
+#: tools/pkg_build/repo_manager/src/repo_manager.cpp:100
+msgid "Failed to import"
+msgstr "导入失败"
+
+#: tools/pkg_build/repo_manager/src/repo_manager.cpp:129
 msgid "Warning: Failed to import source package"
 msgstr "警告: 导入源码包失败"
 
+#: tools/pkg_build/repo_manager/src/repo_manager.cpp:154
 msgid "Importing source"
 msgstr "正在导入源码包"
 
-msgid "Importing binary"
-msgstr "正在导入二进制包"
-
+#: tools/pkg_build/repo_manager/src/repo_manager.cpp:161
 msgid "Failed to import source"
 msgstr "导入源码包失败"
 
+#: tools/pkg_build/repo_manager/src/repo_manager.cpp:170
+msgid "Importing binary"
+msgstr "正在导入二进制包"
+
+#: tools/pkg_build/repo_manager/src/repo_manager.cpp:177
 msgid "Failed to import binary"
-msgstr "导入二进制包失败" 
+msgstr "导入二进制包失败"
+
+#~ msgid "Successfully built"
+#~ msgstr "成功构建"
