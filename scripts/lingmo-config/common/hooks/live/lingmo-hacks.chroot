@@ -9,8 +9,33 @@ VERSION_TYPE="Beta"
 VARIANT="Desktop"
 VARIANT_ID="desktop"
 
-BUILD_ID="$(date +%Y%m%d)"
-BUILD_TIME="261128032"
+if [[ ! -r /etc/os-release ]]; then
+  echo "Cannot read /etc/os-release from installed base-files" >&2
+  exit 1
+fi
+
+BUILD_METADATA="$(awk -F= '
+  $1 == "BUILD_ID" {
+    build_id = substr($0, index($0, "=") + 1)
+    gsub(/^"/, "", build_id)
+    gsub(/"$/, "", build_id)
+  }
+  $1 == "BUILD_TIME" {
+    build_time = substr($0, index($0, "=") + 1)
+    gsub(/^"/, "", build_time)
+    gsub(/"$/, "", build_time)
+  }
+  END {
+    if (length(build_id) != 8 || build_id !~ /^[0-9]+$/ || build_time !~ /^[0-9]+$/)
+      exit 1
+    printf "%s %s\n", build_id, build_time
+  }
+' /etc/os-release)" || {
+  echo "Missing or invalid BUILD_ID/BUILD_TIME in /etc/os-release" >&2
+  exit 1
+}
+read -r BUILD_ID BUILD_TIME <<< "$BUILD_METADATA"
+unset BUILD_METADATA
 
 # Handle systems where /lib is not merged in /usr/lib
 if [ ! -h /lib ]; then

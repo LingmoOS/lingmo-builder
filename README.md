@@ -435,18 +435,18 @@ The `netinst` variant uses `DISKTYPE=NETINST` with the single profile `lingmo`; 
 
 ## Version information
 
-The top of `hooks/live/lingmo-hacks.chroot` defines the version fields used to generate `/usr/lib/os-release` and `/etc/os-version`:
+The hook sets the image version fields used to generate `/usr/lib/os-release` and `/etc/os-version`. It reads `BUILD_ID` and `BUILD_TIME` from the base-files-generated `/etc/os-release` before replacing that file:
 
 | Field | Value |
 | --- | --- |
 | `DISTRO_NAME` | `Lingmo OS` |
 | `VERSION` | `5.0` |
 | `CODENAME` | `Lithium` |
-| `BUILD_VER` | `26a13` |
-| `DEBIAN_VER` | `13.7` |
-| `VERSION_TYPE` | `Alpha` |
-| `BUILD_ID` | `$(date +%Y%m%d)` |
-| `BUILD_TIME` | `26102813` |
+| `BUILD_VER` | `26b08` |
+| `DEBIAN_VER` | `13.8` |
+| `VERSION_TYPE` | `Beta` |
+| `BUILD_ID` | Read from base-files `/etc/os-release` |
+| `BUILD_TIME` | Read from base-files `/etc/os-release` |
 | `BUG_REPORT_URL` | `https://github.com/orgs/LingmoOS/discussions` |
 
 Changing the version requires synchronised updates in:
