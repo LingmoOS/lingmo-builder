@@ -431,7 +431,7 @@ build-simple-cdd --verbose --debug --force-root --conf simple-cdd.conf \
 
 ## 版本信息
 
-hook 会设置生成 `/usr/lib/os-release` 和 `/etc/os-version` 所需的镜像版本字段。覆盖文件前，会从 base-files 生成的 `/etc/os-release` 读取 `BUILD_ID` 和 `BUILD_TIME`：
+hook 会设置生成 `/usr/lib/os-release` 和 `/etc/os-version` 所需的镜像版本字段。覆盖文件前，会从 base-files 生成的 `/etc/os-release` 读取 `BUILD_ID`；`BUILD_TIME` 保持固定：
 
 | 字段 | 值 |
 | --- | --- |
@@ -442,7 +442,7 @@ hook 会设置生成 `/usr/lib/os-release` 和 `/etc/os-version` 所需的镜像
 | `DEBIAN_VER` | `13.8` |
 | `VERSION_TYPE` | `Beta` |
 | `BUILD_ID` | 从 base-files 的 `/etc/os-release` 读取 |
-| `BUILD_TIME` | 从 base-files 的 `/etc/os-release` 读取 |
+| `BUILD_TIME` | `261128032` |
 
 修改版本时需同步以下位置：
 

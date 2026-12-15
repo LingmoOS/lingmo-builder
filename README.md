@@ -435,7 +435,7 @@ The `netinst` variant uses `DISKTYPE=NETINST` with the single profile `lingmo`; 
 
 ## Version information
 
-The hook sets the image version fields used to generate `/usr/lib/os-release` and `/etc/os-version`. It reads `BUILD_ID` and `BUILD_TIME` from the base-files-generated `/etc/os-release` before replacing that file:
+The hook sets the image version fields used to generate `/usr/lib/os-release` and `/etc/os-version`. It reads `BUILD_ID` from the base-files-generated `/etc/os-release` before replacing that file; `BUILD_TIME` remains fixed:
 
 | Field | Value |
 | --- | --- |
@@ -446,7 +446,7 @@ The hook sets the image version fields used to generate `/usr/lib/os-release` an
 | `DEBIAN_VER` | `13.8` |
 | `VERSION_TYPE` | `Beta` |
 | `BUILD_ID` | Read from base-files `/etc/os-release` |
-| `BUILD_TIME` | Read from base-files `/etc/os-release` |
+| `BUILD_TIME` | `261128032` |
 | `BUG_REPORT_URL` | `https://github.com/orgs/LingmoOS/discussions` |
 
 Changing the version requires synchronised updates in:
