@@ -9,6 +9,15 @@ VERSION_TYPE="Beta"
 VARIANT="Desktop"
 VARIANT_ID="desktop"
 
+# The package install pass can leave a Debian-provided /etc/os-release behind,
+# which carries no BUILD_ID and would fail the check below. Reinstall our own
+# base-files here so the Lingmo identity and BUILD_ID are in place before they
+# are merged into the generated os-release.
+if apt-cache show lingmo-base-files >/dev/null 2>&1; then
+  apt-get update -q
+  apt-get install -y --reinstall --no-install-recommends lingmo-base-files
+fi
+
 if [[ ! -r /etc/os-release ]]; then
   echo "Cannot read /etc/os-release from installed base-files" >&2
   exit 1
