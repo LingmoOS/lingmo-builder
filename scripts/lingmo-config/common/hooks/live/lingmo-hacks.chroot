@@ -3,7 +3,7 @@
 DISTRO_NAME="Lingmo OS"
 VERSION="5.0"
 CODENAME="Lithium"
-BUILD_VER="26b08"
+BUILD_VER="26b09"
 DEBIAN_VER="13.8"
 VERSION_TYPE="Beta"
 VARIANT="Desktop"
@@ -29,7 +29,6 @@ BUILD_ID="$(awk -F= '
   echo "Missing or invalid BUILD_ID in /etc/os-release" >&2
   exit 1
 }
-BUILD_TIME="261128032"
 
 # Handle systems where /lib is not merged in /usr/lib
 if [ ! -h /lib ]; then
